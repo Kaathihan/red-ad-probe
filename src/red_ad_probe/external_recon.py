@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 import re
@@ -490,18 +491,23 @@ def run_external_recon(
     normalized = validate_domain(domain)
     result = ReconResult(target=normalized)
 
-    oidc_meta, oidc_findings, oidc_errors = discover_entra_oidc(
-        normalized, http_get=http_get, timeout=timeout
-    )
-    sectxt_meta, sectxt_findings, sectxt_errors = check_security_txt(
-        normalized, http_get=http_get, timeout=timeout, now=now
-    )
-    tls_meta, tls_findings, tls_errors = inspect_tls(
-        normalized, tls_inspector=tls_inspector, timeout=timeout, now=now
-    )
-    email_meta, email_findings, email_errors = check_email_spoofing_surface(
-        normalized, doh_query=doh_query, timeout=timeout
-    )
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_oidc = pool.submit(
+            discover_entra_oidc, normalized, http_get=http_get, timeout=timeout
+        )
+        f_sec = pool.submit(
+            check_security_txt, normalized, http_get=http_get, timeout=timeout, now=now
+        )
+        f_tls = pool.submit(
+            inspect_tls, normalized, tls_inspector=tls_inspector, timeout=timeout, now=now
+        )
+        f_email = pool.submit(
+            check_email_spoofing_surface, normalized, doh_query=doh_query, timeout=timeout
+        )
+        oidc_meta, oidc_findings, oidc_errors = f_oidc.result()
+        sectxt_meta, sectxt_findings, sectxt_errors = f_sec.result()
+        tls_meta, tls_findings, tls_errors = f_tls.result()
+        email_meta, email_findings, email_errors = f_email.result()
 
     result.metadata = {
         "oidc": oidc_meta,
