@@ -3,6 +3,11 @@
 [![CI](https://github.com/Kaathihan/red-ad-probe/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/red-ad-probe/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Kaathihan/red-ad-probe/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/red-ad-probe/actions/workflows/codeql.yml)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img alt="red-ad-probe preview" src="assets/hero-light.svg" width="100%">
+</picture>
+
 > [!IMPORTANT]
 > **Authorized Use Only:** `red-ad-probe` is a strictly read-only, non-destructive reconnaissance and cloud identity posture assessment tool designed for authorized penetration testing, red-team engagements, and defensive auditing. Only run this tool against domains and Microsoft Entra ID / M365 tenants for which you have explicit written authorization.
 
@@ -90,6 +95,33 @@ Wrote sample tenant posture fixture to tenant-posture.json
 $ .venv/bin/red-ad-probe probe-tenant --input tenant-posture.json --md findings.md --json findings.json
 [cloud-probe] target=Contoso Example Corp (00000000-0000-4000-8000-000000000001) findings=7 (critical=0, high=3, medium=4, low=0, info=0)
 ```
+
+## Field Use Cases
+
+### 1. Pre-Engagement External Identity & Spoofing Surface Recon
+- **Scenario**: Before an authorized red team engagement, an operator needs to verify whether a target domain federates with Microsoft Entra ID, enforces DMARC/SPF, and exposes valid TLS and `security.txt` metadata.
+- **Command**:
+  ```bash
+  .venv/bin/red-ad-probe recon --domain authorized-target.com --md recon.md --json recon.json
+  ```
+- **Outcome**: Produces a read-only external attack surface report covering OIDC federation discovery, DoH-backed SPF/DMARC/MX records, TLS certificate health, and RFC 9116 `security.txt` posture.
+
+### 2. Offline Entra ID Tenant Posture Baseline for MSP Onboarding
+- **Scenario**: A security engineer receives an exported tenant configuration JSON during a client onboarding review and needs to identify identity misconfigurations without live API access.
+- **Command**:
+  ```bash
+  .venv/bin/red-ad-probe probe-tenant --input tenant-posture.json --md posture-findings.md --json posture-findings.json
+  ```
+- **Outcome**: Flags unblocked legacy authentication (`T1110.003`), insecure app redirect URIs (`T1550.001`), stale privileged accounts (`T1078.004`), and permissive guest/consent settings mapped to MITRE ATT&CK and OWASP Top 10.
+
+### 3. Live Read-Only Cloud Identity Audit via Microsoft Graph
+- **Scenario**: During a purple-team posture review with a read-only `GRAPH_TOKEN`, an auditor needs live verification of Conditional Access, app registrations, and privileged user hygiene.
+- **Command**:
+  ```bash
+  export GRAPH_TOKEN="<read-only-bearer-token>"
+  .venv/bin/red-ad-probe probe-tenant --live-graph --md live-findings.md --json live-findings.json
+  ```
+- **Outcome**: Executes strictly non-destructive Graph v1.0 `GET` queries and delivers prioritized remediation steps ready for client handoff.
 
 ## Testing
 
