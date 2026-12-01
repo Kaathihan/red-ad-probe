@@ -96,6 +96,19 @@ $ .venv/bin/red-ad-probe probe-tenant --input tenant-posture.json --md findings.
 [cloud-probe] target=Contoso Example Corp (00000000-0000-4000-8000-000000000001) findings=7 (critical=0, high=3, medium=4, low=0, info=0)
 ```
 
+## Animated Terminal Demo
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/demo-dark.svg">
+  <img alt="red-ad-probe animated terminal demo" src="assets/demo-light.svg" width="100%">
+</picture>
+
+## Runnable Examples
+
+- **Bash (Linux / macOS)**: [`examples/demo.sh`](examples/demo.sh) — generates a sample tenant posture fixture in `/tmp/red-ad-probe-demo` and runs `probe-tenant`
+- **PowerShell (Windows)**: [`examples/demo.ps1`](examples/demo.ps1) — generates a sample tenant posture fixture in `$env:TEMP\red-ad-probe-demo` and runs `probe-tenant`
+- **Sample Output Report**: [`examples/sample-probe-report.md`](examples/sample-probe-report.md) — real Markdown posture report generated from the sample tenant fixture
+
 ## Field Use Cases
 
 ### 1. Pre-Engagement External Identity & Spoofing Surface Recon
