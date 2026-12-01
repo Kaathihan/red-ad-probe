@@ -1,5 +1,8 @@
 # red-ad-probe
 
+[![CI](https://github.com/Kaathihan/red-ad-probe/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/red-ad-probe/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Kaathihan/red-ad-probe/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/red-ad-probe/actions/workflows/codeql.yml)
+
 > [!IMPORTANT]
 > **Authorized Use Only:** `red-ad-probe` is a strictly read-only, non-destructive reconnaissance and cloud identity posture assessment tool designed for authorized penetration testing, red-team engagements, and defensive auditing. Only run this tool against domains and Microsoft Entra ID / M365 tenants for which you have explicit written authorization.
 
@@ -18,12 +21,16 @@
 
 Every finding maps to **MITRE ATT&CK**, **OWASP Top 10**, and concrete **remediation steps**.
 
+## Why It Exists
+
+Before an authorized engagement—or during an MSP tenant onboarding security baseline—engineers need a fast, auditable way to enumerate external identity federation, email spoofing exposure, and Entra ID misconfigurations without deploying heavy agents or risking state-changing API calls. **red-ad-probe** performs strictly read-only checks with zero external runtime dependencies and produces structured Markdown and JSON reports ready for client delivery.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
-    CLI["red-ad-probe CLI"] --> RECON["External Recon (stdlib HTTP/TLS/DoH)"]
-    CLI --> PROBE["Cloud Posture Prober (JSON / Read-Only Graph)"]
+    CLI["red-ad-probe CLI"] --> RECON["External Recon<br/>(stdlib HTTP / TLS / DoH)"]
+    CLI --> PROBE["Cloud Posture Prober<br/>(JSON / Read-Only Graph)"]
     RECON --> MAP["MITRE ATT&CK + OWASP Mapper"]
     PROBE --> MAP
     MAP --> OUT["Markdown & JSON Reports"]
@@ -31,35 +38,66 @@ flowchart LR
 
 ## Installation
 
+Requires Python 3.11 or newer.
+
+### Linux / macOS
+
 ```bash
+git clone https://github.com/Kaathihan/red-ad-probe.git && cd red-ad-probe
 python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+.venv/bin/pip install -e .
 ```
 
-## Quickstart
+### Windows (PowerShell)
 
-### 1. Generate a sample tenant posture fixture
+```powershell
+git clone https://github.com/Kaathihan/red-ad-probe.git; cd red-ad-probe
+python -m venv .venv
+.venv\Scripts\pip install -e .
+```
+
+## Quickstart & Usage
+
+### 1. Generate a Sample Tenant Posture Fixture
 
 ```bash
-red-ad-probe init-sample --out tenant-posture.json
+.venv/bin/red-ad-probe init-sample --out tenant-posture.json
 ```
 
-### 2. Run external reconnaissance on an authorized domain
+### 2. Run External Reconnaissance on an Authorized Domain
 
 ```bash
-red-ad-probe recon --domain example.com --md recon.md --json recon.json
+.venv/bin/red-ad-probe recon --domain example.com --md recon.md --json recon.json
 ```
 
-### 3. Probe tenant posture (offline JSON or live read-only Graph)
+### 3. Probe Tenant Posture (Offline JSON or Live Read-Only Graph)
 
 ```bash
 # Offline JSON analysis
-red-ad-probe probe-tenant --input tenant-posture.json --md findings.md --json findings.json
+.venv/bin/red-ad-probe probe-tenant --input tenant-posture.json --md findings.md --json findings.json
 
 # Live read-only Microsoft Graph v1.0 analysis
 export GRAPH_TOKEN="<read-only-bearer-token>"
-red-ad-probe probe-tenant --live-graph --md findings.md --json findings.json
+.venv/bin/red-ad-probe probe-tenant --live-graph --md findings.md --json findings.json
+```
+
+### Sample CLI Output
+
+```text
+$ .venv/bin/red-ad-probe init-sample --out tenant-posture.json
+Wrote sample tenant posture fixture to tenant-posture.json
+
+$ .venv/bin/red-ad-probe probe-tenant --input tenant-posture.json --md findings.md --json findings.json
+[cloud-probe] target=Contoso Example Corp (00000000-0000-4000-8000-000000000001) findings=7 (critical=0, high=3, medium=4, low=0, info=0)
+```
+
+## Testing
+
+Install development dependencies and run the test suite:
+
+```bash
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -v
 ```
 
 ## Security
